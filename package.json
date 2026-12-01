@@ -1,0 +1,35 @@
+{
+  "name": "fearless-draft-scout",
+  "version": "0.1.0",
+  "description": "Fearless Draft scouting and draft board for League of Legends coaches, built on GRID data (bring your own data).",
+  "scripts": {
+    "dev": "vite",
+    "build:data": "node scripts/build-data.ts",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc",
+    "check:no-data": "node scripts/check-no-data.ts",
+    "validate:model": "node scripts/validate-model.ts",
+    "brief": "node scripts/brief.ts"
+  },
+  "author": "Saran Pol",
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "fzstd": "^0.1.1",
+    "preact": "^11.2.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  }
+}

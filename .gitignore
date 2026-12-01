@@ -1,0 +1,23 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# Sky's The Limit 2026 hackathon data: licensed, must not be committed
+stl-hackathon-2026-grid-starter/
+grid/
+*.zst
+*.jsonl
+*.parquet
+*.sqlite
+*.duckdb
+# Derived extracts built from the GRID data (contain the data) — local only
+data-local/
+*.drafts.json
+series.csv
+meta/
+
+# JetBrains: share run configurations only
+.idea/*
+!.idea/runConfigurations/
