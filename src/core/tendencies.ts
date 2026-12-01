@@ -241,7 +241,8 @@ export interface ObjectiveRow {
 /** Early-objective tendencies: how often they secure each "first", and what it is worth to them. */
 export function firstObjectives(views: TeamGameView[]): ObjectiveRow[] {
   return (Object.keys(OBJECTIVE_LABEL) as FirstObjective[]).map((o) => {
-    const known = views.filter((v) => typeof v.us.firsts[o] === 'boolean' && (v.us.firsts[o] || v.them.firsts[o]));
+    // Only games where someone took it (no Baron in a short game, missing feed data, ...).
+    const known = views.filter((v) => v.us.firsts[o] || v.them.firsts[o]);
     const took = known.filter((v) => v.us.firsts[o]);
     const not = known.filter((v) => !v.us.firsts[o]);
     return {

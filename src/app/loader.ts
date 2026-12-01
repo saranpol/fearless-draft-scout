@@ -15,7 +15,12 @@ function relPath(f: File): string {
   // "stl-hackathon-2026-grid-starter/lol/events_1_grid.jsonl.zst" -> "lol/events_1_grid.jsonl.zst"
   const p = (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name;
   const i = p.search(/(^|\/)(lol|meta)\//);
-  return i === -1 ? p : p.slice(p[i] === '/' ? i + 1 : i);
+  if (i !== -1) return p.slice(p[i] === '/' ? i + 1 : i);
+  // Loose files (no folder path): place them by name.
+  const base = p.split('/').pop() ?? p;
+  if (base === 'series.csv' || base.startsWith('events_')) return `lol/${base}`;
+  if (base === 'teams.csv') return `meta/${base}`;
+  return base;
 }
 
 export async function loadFromFolder(fileList: FileList | File[], onProgress: Progress): Promise<Dataset> {

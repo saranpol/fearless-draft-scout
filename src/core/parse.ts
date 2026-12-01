@@ -168,7 +168,8 @@ const FIRST_OBJECTIVES: Record<string, FirstObjective> = {
 };
 
 function firstsOf(t: RawGameTeam, firstDrakeTeam: string | undefined): GameTeam['firsts'] {
-  const f: GameTeam['firsts'] = {};
+  // Objectives a team never touched are absent from its state: default them to false.
+  const f: GameTeam['firsts'] = { firstTower: false, firstVoidGrub: false, firstHerald: false, firstBaron: false };
   if (typeof t.firstKill === 'boolean') f.firstBlood = t.firstKill;
   for (const o of t.objectives ?? []) {
     const key = FIRST_OBJECTIVES[o.type];

@@ -1,0 +1,14 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="build data" type="js.build_tools.npm" nameIsGenerated="false">
+    <package-json value="$PROJECT_DIR$/package.json" />
+    <command value="run" />
+    <scripts>
+      <script value="build:data" />
+    </scripts>
+    <node-interpreter value="project" />
+    <envs>
+      <env name="STL_DATA_DIR" value="$PROJECT_DIR$/../stl-hackathon-2026-grid-starter" />
+    </envs>
+    <method v="2" />
+  </configuration>
+</component>

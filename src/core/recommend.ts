@@ -2,7 +2,7 @@
 
 import { DRAFT_ORDER, fearlessLocks, picksOf, slotTeam, type DraftState, type RuleSet, type SeriesGamePicks } from './fearless.ts';
 import { predict, type WinModel } from './winmodel.ts';
-import { championTable, rolePools, type ChampRow } from './tendencies.ts';
+import { banPriority, championTable, rolePools, type ChampRow } from './tendencies.ts';
 import { pct, shrink } from './stats.ts';
 import { ROLES, type Role, type Series, type TeamGameView } from './types.ts';
 
@@ -156,6 +156,18 @@ export function likelyOpponentPicks(ctx: RecContext, limit = 5): Recommendation[
     })
     .sort((a, b) => b.score - a.score)
     .slice(0, limit);
+}
+
+/** What the opponent usually bans in this phase and draft position (still-unused champions only). */
+export function likelyOpponentBans(ctx: RecContext, limit = 5): Recommendation[] {
+  const used = usedThisGame(ctx);
+  const slot = DRAFT_ORDER[ctx.draft.actions.length];
+  const phase = slot && slot.seq >= 13 ? 'ban2' : 'ban1';
+  const pos = ctx.draft.fpTeamId === ctx.oppTeamId ? 'FP' : 'SP';
+  return banPriority(ctx.oppViews, phase, pos, 30)
+    .filter((c) => !used.has(c.champ))
+    .slice(0, limit)
+    .map((c) => ({ champ: c.champ, role: mainRole(ctx.roles, c.champ), score: c.share.rate, reasons: [`${ctx.oppName} banned it in ${c.count}/${c.n} ${phase === 'ban1' ? 'phase-1' : 'phase-2'} drafts as ${pos}`] }));
 }
 
 export function draftInput(ctx: Pick<RecContext, 'draft' | 'blueTeamId'>) {

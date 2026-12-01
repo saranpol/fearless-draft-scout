@@ -124,14 +124,15 @@ export function buildInsights(oppName: string, views: TeamGameView[]): Insight[]
   }
 
   // 7. Early objectives (macro context).
-  const objs = firstObjectives(views).filter((o) => o.winWhenTaken.n >= 4 && o.winWhenNot.n >= 4);
+  // Early objectives only: first tower / Baron are mostly a consequence of already winning.
+  const objs = firstObjectives(views).filter((o) => ['firstBlood', 'firstVoidGrub', 'firstDragon', 'firstHerald'].includes(o.objective) && o.winWhenTaken.n >= 4 && o.winWhenNot.n >= 4);
   const swing = objs.sort((a, b) => (b.winWhenTaken.rate - b.winWhenNot.rate) - (a.winWhenTaken.rate - a.winWhenNot.rate))[0];
   if (swing && swing.winWhenTaken.rate - swing.winWhenNot.rate >= 0.2) {
     const label = OBJECTIVE_LABEL[swing.objective];
     out.push({
       kind: 'macro',
       headline: `${label} decides their games`,
-      detail: `${oppName} gets ${label.toLowerCase()} in ${frac(swing.taken.k, swing.taken.n)} games (${pct(swing.taken.rate)}). They win ${pct(swing.winWhenTaken.rate)} when they get it (${swing.winWhenTaken.n} games) and ${pct(swing.winWhenNot.rate)} when they do not (${swing.winWhenNot.n}). Draft for an early fight around it.`,
+      detail: `${oppName} gets ${label.toLowerCase()} in ${frac(swing.taken.k, swing.taken.n)} games (${pct(swing.taken.rate)}). They win ${pct(swing.winWhenTaken.rate)} when they get it (${swing.winWhenTaken.n} games) and ${pct(swing.winWhenNot.rate)} when they do not (${swing.winWhenNot.n}). Draft a composition that contests it early.`,
       n: Math.min(swing.winWhenTaken.n, swing.winWhenNot.n), confidence: conf(Math.min(swing.winWhenTaken.n, swing.winWhenNot.n)), weight: 1 + (swing.winWhenTaken.rate - swing.winWhenNot.rate) * 2,
     });
   }
