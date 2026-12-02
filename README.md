@@ -42,12 +42,8 @@ For **LYON** (Cloud9's most frequent 2026 opponent, 61 games): first-pick team w
 ## Quick start for judges
 
 1. Open the deployed app (link in the Devpost submission).
-2. Get the official data next to you (only `lol/` and `meta/` are needed):
-   ```bash
-   git clone --filter=blob:none --sparse https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git
-   cd stl-hackathon-2026-grid-starter && git sparse-checkout set lol meta
-   ```
-3. On the **Data** screen click **Choose GRID folder…** and pick the `stl-hackathon-2026-grid-starter` folder. About 750 feeds (~370 MB compressed) are decompressed in Web Workers; on a 12-core laptop this took **11 s** in Chrome. The parsed dataset is cached in your browser's IndexedDB, so you only do it once. **Forget loaded data** on the Data tab clears it.
+2. On the welcome screen or **Data** tab, choose **Load from the official repository**. By default it loads series scheduled in the last 12 months; choose a different date or **Load all available series** to change the window. Feeds are downloaded directly from GitHub, decompressed in Web Workers, and cached only in your browser's IndexedDB. **Cancel** stops the load; **Forget loaded data** on the Data tab clears the cache.
+3. If you already have the data locally, the folder and `drafts.json` options remain available as alternatives.
 
 Defaults: "Our team" = Cloud9 Kia, opponent = their most frequent recent opponent. Change both in the header.
 
@@ -73,6 +69,7 @@ npm run check:no-data        # fails if any GRID data file is tracked or staged
 
 Any of these works, and none uploads anything:
 
+- **Official repository** (welcome screen or Data tab): choose a date window to download directly from GitHub without cloning. Only the selected feeds are fetched; the data is processed in your browser and cached in its IndexedDB.
 - **Folder picker** (Data tab): the repo root with `lol/` and `meta/`. You can also multi-select `lol/series.csv`, `meta/teams.csv` and any subset of `lol/events_*.jsonl.zst` files to analyse only some series.
 - **Extract**: `npm run build:data` writes `data-local/drafts.json` (5 MB). Pick it with **Choose drafts.json…**. It contains GRID-derived data, so keep it on your machine.
 - **Dev server**: `npm run dev` serves `data-local/drafts.json` at a dev-only route that does not exist in the production build.

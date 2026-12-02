@@ -2,16 +2,23 @@ import { useState } from 'preact/hooks';
 import { auditFearless } from '../../core/fearless.ts';
 import { coverageOf } from '../../core/dataset.ts';
 import type { Dataset } from '../../core/types.ts';
-import { loadFromExtract, loadFromFolder } from '../loader.ts';
+import { defaultGitHubSince, loadFromExtract, loadFromFolder, loadFromGitHub, type GitHubProgress } from '../loader.ts';
 import { Card } from '../ui.tsx';
 
 export function DataView({ ds, onLoaded, onForget }: { ds: Dataset | null; onLoaded: (d: Dataset) => void; onForget?: () => void }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [githubSince, setGithubSince] = useState(defaultGitHubSince);
+  const [githubAll, setGithubAll] = useState(false);
+  const [githubProgress, setGithubProgress] = useState<Parameters<GitHubProgress>[0] | null>(null);
+  const [controller, setController] = useState<AbortController | null>(null);
 
   const run = async (f: () => Promise<Dataset>) => {
     setErr(null);
-    try { onLoaded(await f()); } catch (e) { setErr((e as Error).message); } finally { setBusy(null); }
+    try { onLoaded(await f()); } catch (e) {
+      if ((e as Error).name === 'AbortError') setGithubProgress(null);
+      else setErr((e as Error).message);
+    } finally { setBusy(null); setController(null); }
   };
 
   const cov = ds ? coverageOf(ds) : null;
@@ -26,7 +33,7 @@ export function DataView({ ds, onLoaded, onForget }: { ds: Dataset | null; onLoa
           <p class="muted">This site contains no match data. Load your own copy of the official GRID hackathon data; it is read and processed in this browser and never leaves your machine.</p>
         </section>
       )}
-      <div class="grid2">
+      <div class="grid3">
         <Card title="Load the GRID data folder" help="Fastest path for judges: pick the folder you cloned">
           <ol class="steps">
             <li><code>git clone --filter=blob:none --sparse https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git</code></li>
@@ -37,7 +44,7 @@ export function DataView({ ds, onLoaded, onForget }: { ds: Dataset | null; onLoa
             <input type="file" multiple {...({ webkitdirectory: '' } as Record<string, string>)} disabled={!!busy}
               onChange={(e) => {
                 const files = (e.target as HTMLInputElement).files;
-                if (files?.length) { setBusy('Reading feeds…'); run(() => loadFromFolder(files, (d, t, note) => setBusy(`Parsing feeds ${d}/${t}${note ? ` · ${note}` : ''}`))); }
+                if (files?.length) { setGithubProgress(null); setBusy('Reading feeds…'); run(() => loadFromFolder(files, (d, t, note) => setBusy(`Parsing feeds ${d}/${t}${note ? ` · ${note}` : ''}`))); }
               }} />
             Choose GRID folder…
           </label>
@@ -48,10 +55,39 @@ export function DataView({ ds, onLoaded, onForget }: { ds: Dataset | null; onLoa
             <input type="file" accept=".json,application/json" disabled={!!busy}
               onChange={(e) => {
                 const f = (e.target as HTMLInputElement).files?.[0];
-                if (f) { setBusy('Reading extract…'); run(() => loadFromExtract(f)); }
+                if (f) { setGithubProgress(null); setBusy('Reading extract…'); run(() => loadFromExtract(f)); }
               }} />
             Choose drafts.json…
           </label>
+        </Card>
+        <Card title="Load from the official repository" help="Downloads only the selected feeds to this browser; nothing is bundled or uploaded">
+          <p>Load GRID files directly without cloning the repository. The default includes series from the last 12 months.</p>
+          <label class="check"><input type="checkbox" checked={githubAll} disabled={!!busy} onChange={(e) => setGithubAll((e.target as HTMLInputElement).checked)} /> Load all available series</label>
+          <label class="date-filter">Scheduled on or after
+            <input type="date" value={githubSince} disabled={!!busy || githubAll} onInput={(e) => setGithubSince((e.target as HTMLInputElement).value)} />
+          </label>
+          <p class="muted small">Estimated at about 0.5 MB per series; the total is calculated after filtering the official index.</p>
+          <button disabled={!!busy} onClick={() => {
+            const abort = new AbortController();
+            setController(abort);
+            setBusy('Checking the official GRID index…');
+            setGithubProgress(null);
+            run(() => loadFromGitHub({ since: githubSince, all: githubAll, signal: abort.signal }, (progress) => {
+              setGithubProgress(progress);
+              if (progress.phase === 'index') setBusy('Checking the official GRID index…');
+              else if (progress.phase === 'download') setBusy('Downloading official GRID feeds…');
+              else setBusy('Parsing downloaded feeds…');
+            }));
+          }}>Load official data</button>
+          {controller && <button class="ghost" onClick={() => controller.abort()}>Cancel</button>}
+          {githubProgress && <div class="github-progress" aria-live="polite">
+            {githubProgress.phase !== 'index' && <progress max={Math.max(1, githubProgress.total)} value={githubProgress.done} />}
+            <p class="small">{githubProgress.phase === 'index' ? 'Reading series index and teams…' : githubProgress.phase === 'download'
+              ? `Downloaded ${githubProgress.done}/${githubProgress.total} feeds · ${formatMb(githubProgress.downloadedBytes)} of ~${formatMb(githubProgress.estimatedBytes)} MB`
+              : `Parsed ${githubProgress.done}/${githubProgress.total} feeds · ${formatMb(githubProgress.downloadedBytes)} of ~${formatMb(githubProgress.estimatedBytes)} MB downloaded`}</p>
+            {githubProgress.phase === 'download' && <p class="muted small">{githubProgress.seriesCount} series selected</p>}
+            {githubProgress.note && <p class="muted small">{githubProgress.note}</p>}
+          </div>}
         </Card>
       </div>
       {busy && <p class="busy">{busy}</p>}
@@ -88,4 +124,8 @@ export function DataView({ ds, onLoaded, onForget }: { ds: Dataset | null; onLoa
       )}
     </div>
   );
+}
+
+function formatMb(bytes: number): string {
+  return (bytes / 1_000_000).toFixed(1);
 }

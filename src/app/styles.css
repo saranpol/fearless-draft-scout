@@ -42,7 +42,7 @@ h4 { font-size: 13px; margin: 4px 0 6px; }
 .pickers { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
 .pickers label, .series-bar label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .vs { color: var(--muted); padding-bottom: 7px; font-weight: 700; }
-select, input[type="search"] { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-width: 120px; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text); }
+select, input[type="search"], input[type="date"] { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-width: 120px; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text); }
 select:focus, input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 18px; overflow-x: auto; }
@@ -55,6 +55,11 @@ button:hover:not(:disabled) { border-color: var(--accent); }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
 button.ghost { background: transparent; }
 button.link { background: none; border: 0; color: var(--accent); padding: 0; }
+.check { display: flex; align-items: center; gap: 7px; margin: 10px 0; }
+.date-filter { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; color: var(--muted); font-size: 12px; }
+.github-progress { margin-top: 12px; }
+.github-progress progress { width: 100%; accent-color: var(--accent); }
+.github-progress p { margin: 5px 0 0; }
 
 .view { display: flex; flex-direction: column; gap: 14px; }
 .view-h p { margin: 4px 0 0; }
