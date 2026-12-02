@@ -1,7 +1,9 @@
 # Manual deploy of the static app to GitHub Pages. The build contains no GRID data:
-# users load their own copy in the browser. Run it from the Actions tab when ready.
+# users load their own copy in the browser. Runs on every push to main.
 name: Deploy to GitHub Pages
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
