@@ -63,3 +63,28 @@ are not covered, and the Fearless engine is only tested by examples.
 
 **Acceptance**
 - All new tests pass locally and in the GitHub workflow; total coverage for `src/core/` reported.
+
+---
+
+## 4. Load straight from the official GRID repository (no clone)
+
+**Why:** judges and coaches should not have to clone ~370 MB before they can try the tool. The data license asks
+projects to "load the Data from this repository rather than bundle it", and the repository's raw files are served
+by GitHub with `Access-Control-Allow-Origin: *`.
+
+**Scope**
+- `src/app/loader.ts`: `loadFromGitHub(options, onProgress)` fetches `lol/series.csv` and `meta/teams.csv` from
+  `https://raw.githubusercontent.com/cloud9esports/stl-hackathon-2026-grid-starter/main/`, filters the index
+  (option: only series scheduled on/after a date, default the last 12 months; option: all), then downloads each
+  `lol/events_*.jsonl.zst` as a Blob (max 6 parallel requests, 2 retries with backoff) and feeds it to the existing
+  ingest worker pool. Nothing is stored except the existing local IndexedDB cache.
+- Refactor so the folder and GitHub paths share one worker-pool function.
+- UI (Data tab and the welcome screen): a third card "Load from the official repository" with the date filter,
+  an estimate of the download size from the chosen series count, progress (files and MB), and a Cancel button
+  (AbortController). Keep the existing two cards.
+
+**Acceptance**
+- Unit test with a mocked `fetch`: index filtering by date, retries on a 503, abort stops new requests, a failed file
+  is reported and skipped without failing the whole load.
+- Manual check in the browser on the deployed site: loading 2026 series works end to end.
+- `npm run check:no-data` stays green (no data is added to the repo or the build).
