@@ -175,6 +175,6 @@ tests/           Vitest unit tests on synthetic fixtures
 
 ## Licence
 
-Code: [MIT](LICENSE). The GRID match data is not part of this repository and is not covered by that licence.
+Code: [MIT](LICENSE). The MIT licence covers the source code in this repository only. It does not cover the GRID match data used with it, which is proprietary (GRID eSports GmbH, Riot Games, Inc. and Cloud9 Esports, Inc.), licensed separately for the Sky's The Limit 2026 hackathon, and is not included in this repository. League of Legends and champion names and images are the property of Riot Games, Inc.
 
 Fearless Draft Scout isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc. Match data is provided by GRID. Not affiliated with Cloud9 or JetBrains.
