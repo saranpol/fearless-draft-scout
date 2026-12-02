@@ -20,12 +20,13 @@ Entry for **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026**, Category 2 (Le
 | **Win model** | The model card: features, coefficients, held-out accuracy against baselines, calibration, and accuracy per draft stage. |
 | **Data** | Load data, coverage table, and a rules check run on the real data. |
 
-Screenshots (to be added before submission):
+Screenshots (Cloud9 Kia vs LYON, data loaded from the official repository in the browser):
 
-- `docs/screenshots/tendencies.png` — *placeholder*
-- `docs/screenshots/fearless-pools.png` — *placeholder*
-- `docs/screenshots/draft-board.png` — *placeholder*
-- `docs/screenshots/brief.png` — *placeholder*
+| Tendencies | Fearless pools |
+|---|---|
+| ![Tendencies](docs/screenshots/tendencies.png) | ![Fearless pools](docs/screenshots/fearless-pools.png) |
+| **Draft board** | **Pre-match brief** |
+| ![Draft board](docs/screenshots/draft-board.png) | ![Pre-match brief](docs/screenshots/brief.png) |
 
 ### Example output (real data, LCS 2026)
 
@@ -155,7 +156,7 @@ The GRID data is proprietary and licensed only for building, demonstrating and j
 ## How it was built (tooling)
 
 - **Claude Code** (Anthropic) wrote most of the code, tests and this README, under the developer's direction, in one session: data exploration, the parser, role inference, rules audit, model validation and the UI.
-- **JetBrains tools**: see [JETBRAINS.md](JETBRAINS.md) for what was done in WebStorm / JetBrains Air (to be completed). Shared run configurations live in `.idea/runConfigurations` (build data, dev server, test, validate model, production build), and [TODO-AIR.md](TODO-AIR.md) lists the follow-up features built with JetBrains Air.
+- **JetBrains Air in WebStorm, with Junie**: built "Load from the official repository" (TODO-AIR task 4), reviewed and checked by hand. Details, including what was *not* done with JetBrains tools: [JETBRAINS.md](JETBRAINS.md). Shared WebStorm run configurations live in `.idea/runConfigurations`, and [TODO-AIR.md](TODO-AIR.md) lists the scoped agent tasks.
 
 ## Project layout
 

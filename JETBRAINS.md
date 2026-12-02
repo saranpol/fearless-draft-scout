@@ -1,40 +1,34 @@
 # JetBrains tooling
 
-> Placeholder. To be completed by the developer while working in WebStorm and JetBrains Air,
-> then summarised in the Devpost "tooling" section. Keep it factual: what was done in which
-> tool, and what the tool contributed. Do not list anything that was not actually used.
+What was done with JetBrains tools, and nothing else. Dates are 2026-12-02 (UTC+7).
 
-## Project setup for WebStorm
+## WebStorm 2026.3
 
-- Open the folder in WebStorm. Node interpreter: Node 24 (`.nvmrc`).
-- Shared run configurations (`.idea/runConfigurations/`, committed; the rest of `.idea/` is ignored):
-  - **build data** — `npm run build:data` with `STL_DATA_DIR=$PROJECT_DIR$/../stl-hackathon-2026-grid-starter`
-    (clone the GRID repo next to this project, or edit the variable).
-  - **dev server** — `npm run dev` (Vite, http://localhost:5173).
-  - **test** — `npm test` (Vitest, all suites).
-  - **vitest (all tests, IDE runner)** — the same tests in WebStorm's Vitest runner (gutter icons, re-run failed, coverage).
-  - **validate model** — `npm run validate:model` (held-out accuracy table).
-  - **production build** — `npm run build` (type check + static build to `dist/`).
+- The project is set up for WebStorm with shared run configurations in `.idea/runConfigurations/`
+  (committed; the rest of `.idea/` is ignored): **build data** (`npm run build:data` with `STL_DATA_DIR`),
+  **dev server**, **test**, **vitest (all tests, IDE runner)**, **validate model** and **production build**.
+- WebStorm hosted the JetBrains Air session below. The agent's change was reviewed as a git diff
+  and checked before it was committed.
 
-## Planned WebStorm work (fill in what was actually done)
+## JetBrains Air in WebStorm, with Junie
 
-- [ ] Debug the feed parser with breakpoints (`scripts/build-data.ts` → `src/core/parse.ts`) on one series file.
-- [ ] Run the test suite with coverage in the Vitest runner; note the coverage numbers here.
-- [ ] Use refactorings / inspections on `src/core/` (record anything notable).
-- [ ] Use the HTTP client or browser debugger on the dev server if useful.
+[TODO-AIR.md](TODO-AIR.md) lists four scoped follow-up tasks, written so a coding agent can do each one alone
+with clear acceptance checks. One of them was done through JetBrains Air.
 
-## JetBrains Air work
-
-The follow-up tasks in [TODO-AIR.md](TODO-AIR.md) are to be implemented through JetBrains Air.
-For each one, record here: the task, what Air did, what was reviewed or changed by hand, and the result
-(tests added, screenshots).
-
-| Task | Tool | What the tool did | Human review / edits | Result |
+| Task | Tool | What the tool did | Human review | Result |
 |---|---|---|---|---|
-| 1. Brief + series export | JetBrains Air | _to fill_ | _to fill_ | _to fill_ |
-| 2. Pick-order heatmap | JetBrains Air | _to fill_ | _to fill_ | _to fill_ |
-| 3. Parser/worker integration + property tests | JetBrains Air | _to fill_ | _to fill_ | _to fill_ |
+| 4. Load straight from the official GRID repository (no clone) | JetBrains Air in WebStorm, agent **Junie** (Lite) | Read the loader, the Data screen and the tests; refactored the folder path and the new path onto one worker-pool function (`ingestJobs`); added `loadFromGitHub` (date filter, 6 parallel downloads, 2 retries, AbortController cancel, failed files skipped and reported); added the "Load from the official repository" card with the date filter, size estimate, progress and Cancel; added `tests/loader.test.ts` with a mocked `fetch`; updated the README. | Read the diff; ran `npm test` (55 pass, 4 new), `npm run typecheck` and `npm run check:no-data`; then loaded the last 12 months from the deployed site in Chrome: all feeds downloaded and parsed in about 33 s, with no clone. | Commit `ad5376b`. Judges can now try the tool with one click instead of cloning ~370 MB first. |
+
+How the session ran: in WebStorm, **New Session** → agent **Junie** → JetBrains AI access **Junie Lite** (signed in
+with the developer's JetBrains Account) → the task prompt pointed Junie at task 4 in `TODO-AIR.md` and told it to run
+the three checks and not to commit, so the change could be reviewed first.
+
+Tasks 1–3 in `TODO-AIR.md` (brief/series export, pick-order heatmap, feed integration and property tests) are **not
+done**. They stay open as the next steps.
 
 ## Other tools
 
-- Claude Code (Anthropic): initial implementation, see README "How it was built".
+- **Claude Code** (Anthropic) wrote the first version: data exploration, the GRID parser, role inference, the Fearless
+  rules audit, model validation, the UI and the tests (commits `dbdf16d`, `12b26ee`).
+- GRID data stays on the developer's machine. No match data was sent to Junie for task 4; it worked on source code
+  and synthetic test fixtures only.
